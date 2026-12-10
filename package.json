@@ -1,0 +1,13 @@
+{
+  "name": "repo-xray",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repo X-Ray: MERN + MCP repository risk analytics dashboard",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "start:server": "npm --prefix server start",
+    "test:server": "npm --prefix server test",
+    "dev:client": "npm --prefix client run dev",
+    "start:mcp": "npm --prefix mcp-server start"
+  }
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Build & test outputs
+dist/
+build/
+coverage/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+
+# Local dev MongoDB data
+.data/
+
