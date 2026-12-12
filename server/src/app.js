@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { getDBStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
+import repoRoutes from './routes/repos.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -38,6 +39,7 @@ export function createApp() {
 
   // Feature routes
   app.use('/api/auth', authRoutes);
+  app.use('/api/repos', repoRoutes);
 
   // 404 & centralized error handling
   app.use(notFoundHandler);
