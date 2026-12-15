@@ -7,6 +7,8 @@ import { getDBStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
 import repoRoutes from './routes/repos.js';
+import analyticsRoutes from './routes/analytics.js';
+import webhookRoutes from './routes/webhooks.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -24,7 +26,15 @@ export function createApp() {
     })
   );
 
-  app.use(express.json({ limit: '1mb' }));
+  // Preserve raw JSON bytes for GitHub webhook X-Hub-Signature-256 verification
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    })
+  );
   app.use(cookieParser());
 
   // Health check endpoint for monitoring and local verification
@@ -40,6 +50,8 @@ export function createApp() {
   // Feature routes
   app.use('/api/auth', authRoutes);
   app.use('/api/repos', repoRoutes);
+  app.use('/api/repos', analyticsRoutes);
+  app.use('/api/webhooks', webhookRoutes);
 
   // 404 & centralized error handling
   app.use(notFoundHandler);

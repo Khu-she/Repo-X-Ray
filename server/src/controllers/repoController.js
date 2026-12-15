@@ -1,14 +1,11 @@
-import mongoose from 'mongoose';
 import { z } from 'zod';
-import { ApiError } from '../middleware/errorHandler.js';
-import { Repository, User } from '../models/index.js';
-import { decryptToken } from '../utils/crypto.js';
+import { Repository } from '../models/index.js';
 import {
-  createOctokitClient,
   getRepoDetails,
   listUserRepos,
 } from '../services/githubService.js';
 import { startBackgroundSync } from '../services/syncService.js';
+import { getOwnedRepo, getUserOctokit, parseRepoId } from '../utils/repoAccess.js';
 
 const listReposQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -23,28 +20,6 @@ const connectRepoBodySchema = z.object({
 const syncBodySchema = z.object({
   limit: z.coerce.number().int().min(1).max(1000).default(500),
 });
-
-/**
- * Validates that a route `:id` parameter is a valid MongoDB ObjectId.
- */
-function parseRepoId(id) {
-  if (!mongoose.isValidObjectId(id)) {
-    throw new ApiError(400, 'Invalid repository ID', 'INVALID_ID');
-  }
-  return id;
-}
-
-/**
- * Loads the authenticated user's decrypted GitHub access token.
- */
-async function getUserOctokit(userId) {
-  const user = await User.findById(userId).select('+encryptedAccessToken');
-  if (!user || !user.encryptedAccessToken) {
-    throw new ApiError(401, 'GitHub token unavailable. Please log in again.', 'MISSING_GITHUB_TOKEN');
-  }
-  const token = decryptToken(user.encryptedAccessToken);
-  return createOctokitClient(token);
-}
 
 /**
  * GET /api/repos
@@ -153,15 +128,7 @@ export async function triggerSync(req, res, next) {
  */
 export async function getSyncStatus(req, res, next) {
   try {
-    const repoId = parseRepoId(req.params.id);
-    const repo = await Repository.findOne({
-      _id: repoId,
-      userId: req.user._id,
-    }).lean();
-
-    if (!repo) {
-      throw new ApiError(404, 'Connected repository not found', 'REPO_NOT_FOUND');
-    }
+    const repo = await getOwnedRepo(req.params.id, req.user._id);
 
     res.json({
       success: true,

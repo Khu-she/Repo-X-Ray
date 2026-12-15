@@ -1,27 +1,21 @@
 import { ApiError } from '../middleware/errorHandler.js';
 import { Commit, Repository, User } from '../models/index.js';
+import { BUGFIX_REGEX, isBugfixCommit } from '../utils/bugfix.js';
 import { decryptToken } from '../utils/crypto.js';
+import { computeRepoAnalytics } from './analyticsService.js';
 import {
   createOctokitClient,
   getCommitDetail,
   listCommitsPage,
 } from './githubService.js';
 
-export const BUGFIX_REGEX = /fix|bug|hotfix|patch|issue|error/i;
+export { BUGFIX_REGEX, isBugfixCommit };
+
 const DEFAULT_COMMIT_LIMIT = 500;
 const DETAIL_BATCH_SIZE = 5;
 
 // Tracks active in-process background sync promises keyed by repoId string
 const activeSyncs = new Map();
-
-/**
- * Determines whether a commit message indicates a bugfix/hotfix.
- * @param {string} message
- * @returns {boolean}
- */
-export function isBugfixCommit(message = '') {
-  return BUGFIX_REGEX.test(message);
-}
 
 /**
  * Updates repository sync status & progress fields cleanly.
@@ -239,7 +233,7 @@ export async function startBackgroundSync(repoId, userId, options = {}) {
     since: options.since,
     octokitFactory: options.octokitFactory,
     sleepFn: options.sleepFn,
-    onCommitsSynced: options.onCommitsSynced,
+    onCommitsSynced: options.onCommitsSynced ?? computeRepoAnalytics,
   })
     .catch(() => {
       // Failure state is persisted onto Repository by runSyncJob
