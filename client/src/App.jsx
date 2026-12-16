@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ChatAssistant } from './components/ChatAssistant.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
@@ -46,6 +47,7 @@ export function App() {
           />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        <ChatAssistant />
       </BrowserRouter>
     </AuthProvider>
   );

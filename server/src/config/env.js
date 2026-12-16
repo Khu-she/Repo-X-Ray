@@ -21,6 +21,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().optional().default(''),
   TOKEN_ENCRYPTION_KEY: z.string().optional().default(''),
   WEBHOOK_SECRET: z.string().optional().default(''),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -44,6 +46,8 @@ export const env = {
   jwtSecret: parsed.data.JWT_SECRET,
   tokenEncryptionKey: parsed.data.TOKEN_ENCRYPTION_KEY,
   webhookSecret: parsed.data.WEBHOOK_SECRET,
+  geminiApiKey: parsed.data.GEMINI_API_KEY,
+  geminiModel: parsed.data.GEMINI_MODEL,
 };
 
 /**

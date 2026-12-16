@@ -1,6 +1,7 @@
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { app } from './app.js';
+import { closeMcpClient } from './services/mcpClientService.js';
 
 async function startServer() {
   try {
@@ -13,6 +14,7 @@ async function startServer() {
     const shutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down gracefully...`);
       server.close(async () => {
+        await closeMcpClient();
         await disconnectDB();
         process.exit(0);
       });

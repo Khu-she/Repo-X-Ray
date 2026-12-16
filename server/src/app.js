@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.js';
 import repoRoutes from './routes/repos.js';
 import analyticsRoutes from './routes/analytics.js';
 import webhookRoutes from './routes/webhooks.js';
+import chatRoutes from './routes/chat.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/repos', repoRoutes);
   app.use('/api/repos', analyticsRoutes);
   app.use('/api/webhooks', webhookRoutes);
+  app.use('/api/chat', chatRoutes);
 
   // 404 & centralized error handling
   app.use(notFoundHandler);

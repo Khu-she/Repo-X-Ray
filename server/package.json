@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
+    "@google/genai": "^3.10.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@octokit/rest": "^22.0.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

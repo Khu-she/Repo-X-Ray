@@ -86,6 +86,8 @@ repo-xray/
 | `JWT_SECRET` | Secret for signing session JWTs (`openssl rand -hex 32`) | `...` |
 | `TOKEN_ENCRYPTION_KEY` | 64-char hex key for AES-256-GCM token encryption | `...` |
 | `WEBHOOK_SECRET` | GitHub webhook secret for `X-Hub-Signature-256` | `...` |
+| `GEMINI_API_KEY` | Google Gemini API key for the in-app MCP chat assistant | `AIza...` |
+| `GEMINI_MODEL` | Gemini model used by `/api/chat` | `gemini-2.5-flash` |
 
 ### `client/.env` (only needed for production builds; see `client/.env.example`)
 - `VITE_API_URL`: Full API base URL (e.g. `https://repo-xray-api.onrender.com/api`)
@@ -118,7 +120,7 @@ repo-xray/
    ```
 6. **Run automated tests & build check**:
    ```bash
-   npm test             # Runs server (37 tests) + mcp-server (7 tests)
+   npm test             # Runs server (43 tests) + mcp-server (7 tests)
    npm run build:client # Production Vite bundle check
    ```
 
@@ -126,7 +128,11 @@ repo-xray/
 
 ## MCP Server Configuration
 
-### Option A: VS Code GitHub Copilot (already configured in `.vscode/mcp.json`)
+### Option A: Built-in Web Chat Assistant ("Ask Repo X-Ray")
+- Set `GEMINI_API_KEY` in `server/.env`.
+- Click **Ask Repo X-Ray** in the bottom-right corner on any authenticated page. The Express backend spawns `mcp-server/src/index.js` over `stdio`, lets Gemini call the MCP tools, and displays every tool name, argument, and JSON result in the drawer without exposing API keys or stdio to the browser.
+
+### Option B: VS Code GitHub Copilot (already configured in `.vscode/mcp.json`)
 1. Open this folder in VS Code and open [`.vscode/mcp.json`](.vscode/mcp.json).
 2. Click **Start** above `"repo-xray"` (or run `Cmd+Shift+P` → **MCP: List Servers** → Start `repo-xray`).
 3. In **Copilot Chat (Agent mode)**, ask:
@@ -134,7 +140,7 @@ repo-xray/
    - *"Show the top 10 hotspots and bus factor for owner/repo."*
    - *"Is PR #12 in owner/repo risky?"*
 
-### Option B: Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`)
+### Option C: Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`)
 ```json
 {
   "mcpServers": {
@@ -166,6 +172,7 @@ repo-xray/
 - **Auth**: `GET /api/auth/github`, `GET /api/auth/github/callback`, `POST /api/auth/logout`, `GET /api/auth/me`
 - **Repos & Sync**: `GET /api/repos`, `POST /api/repos/connect`, `GET /api/repos/connected`, `POST /api/repos/:id/sync`, `GET /api/repos/:id/sync-status`
 - **Analytics**: `GET /api/repos/:id`, `GET /api/repos/:id/hotspots?limit=`, `GET /api/repos/:id/bus-factor`, `GET /api/repos/:id/coupling?minScore=`, `GET /api/repos/:id/prs`, `GET /api/repos/:id/pr/:number/risk`
+- **AI Chat (MCP)**: `GET /api/chat/status`, `POST /api/chat`
 - **Webhooks**: `POST /api/webhooks/github` (verifies `X-Hub-Signature-256` for `push` & `pull_request` events)
 
 ---
