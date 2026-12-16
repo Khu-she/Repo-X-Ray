@@ -8,7 +8,9 @@
     "start:server": "npm --prefix server start",
     "test:server": "npm --prefix server test",
     "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
     "start:mcp": "npm --prefix mcp-server start",
-    "test:mcp": "npm --prefix mcp-server test"
+    "test:mcp": "npm --prefix mcp-server test",
+    "test": "npm run test:server && npm run test:mcp"
   }
 }

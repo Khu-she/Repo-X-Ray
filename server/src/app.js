@@ -17,6 +17,11 @@ import webhookRoutes from './routes/webhooks.js';
 export function createApp() {
   const app = express();
 
+  // Required behind Render/Railway reverse proxies so secure cookies work properly
+  if (env.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
+
   // Security headers and CORS configured for credentialed cookie-based auth
   app.use(helmet());
   app.use(
